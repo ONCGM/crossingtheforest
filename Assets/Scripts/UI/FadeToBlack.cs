@@ -1,4 +1,5 @@
 using DG.Tweening;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -37,10 +38,19 @@ public class FadeToBlack : MonoBehaviour {
     /// Fades the canvas from transparent to black or the reverse.
     /// </summary>
     /// <param name="transparent"> Transition to transparent. </param>
-    public IEnumerator FadeCanvas(bool transparent) {
+    private IEnumerator FadeCanvas(bool transparent) {
         yield return waitTime;
         AnimateFade(transparent ? 0f : 1f);
     }
+
+    /// <summary>
+    /// Fades the canvas from transparent to black or the reverse.
+    /// </summary>
+    /// <param name="transparent"> Transition to transparent. </param>
+    /// <param name="callback"> Action or method to relay back completion. </param>
+    public void FadeCanvas(bool transparent, Action callback) =>
+        canvasGroup.DOFade(transparent ? 0f : 1f, fadeDuration).onComplete += () => callback?.Invoke();
+    
 
     /// <summary>
     /// Animates the canvas with a fade to a desired alpha level.

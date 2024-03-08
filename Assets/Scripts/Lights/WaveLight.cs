@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using DG.Tweening;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Controls and moves a light point slowly given the parameters.
@@ -25,7 +26,7 @@ public class WaveLight : MonoBehaviour {
     private Vector3 startPosition;
     private Vector3 startRotation;
 
-    // Components
+    // Components.
     private Light2D light2D;
 
     // Gathers references and setup.
@@ -34,7 +35,10 @@ public class WaveLight : MonoBehaviour {
         startPosition = transform.position;
         startRotation = transform.rotation.eulerAngles;
 
-        // Start animations
+        // Set method to end tweens.
+        SceneManager.sceneLoaded += OnSceneLoaded;
+
+        // Start animations.
         AnimateMovement();
         AnimateRotation();
         AnimateColor();
@@ -109,5 +113,13 @@ public class WaveLight : MonoBehaviour {
         // Animate on loop.
         DOTween.To(() => light2D.intensity, x => light2D.intensity = x,
             newIntensity, animDuration).onComplete += () => AnimateIntensity();
+    }
+
+    // Stops tweens to avoid errors.
+    private void OnSceneLoaded(Scene current, LoadSceneMode mode) { 
+        DOTween.Kill(this);
+
+        // Unsubscribe.
+        SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 }
