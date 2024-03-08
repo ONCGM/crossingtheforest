@@ -41,3 +41,18 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Parallax Back
+    uniqueID: 3246022617
+    locked: 0
+  - name: Parallax Middle
+    uniqueID: 1520682371
+    locked: 0
+  - name: Parallax Front
+    uniqueID: 4231988297
+    locked: 0
+  - name: Player
+    uniqueID: 3550168395
+    locked: 0
+  - name: UI
+    uniqueID: 3812246441
+    locked: 0
