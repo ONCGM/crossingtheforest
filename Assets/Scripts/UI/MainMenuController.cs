@@ -12,16 +12,24 @@ using DG.Tweening;
 public class MainMenuController : MonoBehaviour {
     [Header("Settings")]
     [SerializeField, Range(0.05f, 3f)] private float fadeDuration = 0.5f;
+    [SerializeField, Range(1f, 7f)] private float musicFadeDuration = 5f;
+    [SerializeField, Range(0.5f, 1f)] private float musTargetVolume = 1f;
 
     [Header("Components")]
     [SerializeField] private CanvasGroup menuCanvas;
     [SerializeField] private CanvasGroup instructionCanvas, levelsCanvas;
     [SerializeField] private Transform levelsParent;
     [SerializeField] private FadeToBlack fadeController;
+    private AudioSource aSource;
 
     // Setup and configuration.
     private void Start() {
         fadeController = FindFirstObjectByType<FadeToBlack>();
+        
+        // Play and fade in the music.
+        aSource = GetComponent<AudioSource>();
+        aSource.DOFade(musTargetVolume, musicFadeDuration);
+
 
         // TO-DO - Add save check to only show unlocked levels.
         for (int i = 1; i < levelsParent.childCount; i++) {
@@ -35,12 +43,12 @@ public class MainMenuController : MonoBehaviour {
     /// </summary>
     public void OpenLevels() {
         menuCanvas.DOFade(0f, fadeDuration);
+        menuCanvas.blocksRaycasts = false;
+        menuCanvas.interactable = false;
 
         levelsCanvas.DOFade(1f, fadeDuration).onComplete += () => {
             levelsCanvas.blocksRaycasts = true;
             levelsCanvas.interactable = true;
-            menuCanvas.blocksRaycasts = false;
-            menuCanvas.interactable = false;
         };
     }
 
@@ -49,12 +57,12 @@ public class MainMenuController : MonoBehaviour {
     /// </summary>
     public void OpenInstructions() {
         menuCanvas.DOFade(0f, fadeDuration);
+        menuCanvas.blocksRaycasts = false;
+        menuCanvas.interactable = false;
 
         instructionCanvas.DOFade(1f, fadeDuration).onComplete += () => {
             instructionCanvas.blocksRaycasts = true;
-            instructionCanvas.interactable = true;
-            menuCanvas.blocksRaycasts = false; 
-            menuCanvas.interactable = false;
+            instructionCanvas.interactable = true;            
         };
     }
 
@@ -83,6 +91,8 @@ public class MainMenuController : MonoBehaviour {
     /// </summary>
     /// <param name="level"> Scene id to load. </param>
     public void LoadGameLevel(int level) {
+        aSource.DOFade(0f, fadeDuration);
+
         // Trigger fade to black.
         fadeController.FadeCanvas(false, () => {
             // Transition after fade is completed and load game scene.
