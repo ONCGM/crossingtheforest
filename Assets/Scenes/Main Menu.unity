@@ -1996,7 +1996,7 @@ AudioSource:
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 7013753489277036419, guid: 1989d518f018b6e49b235da64c645401, type: 2}
-  m_audioClip: {fileID: 8300000, guid: 3e8e69c491498394e8c122dcf27c4366, type: 3}
+  m_audioClip: {fileID: 8300000, guid: 594f78e3de44fb544821b0e301c6ba06, type: 3}
   m_PlayOnAwake: 1
   m_Volume: 0
   m_Pitch: 1
