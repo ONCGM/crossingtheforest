@@ -20,40 +20,61 @@ public class Card : MonoBehaviour {
                                              attackText,
                                              healthText;
 
+    /// <summary>
+    /// The Scriptable of this Card, holding its values and stats.
+    /// Automatically triggers UI update on change.
+    /// </summary>
+    public CardInfo Info { get => info; set { info = value; UpdateCardUI(); } }
+
     // Configures the card information to the card UI.
     private void Start() {
-        ConfigureCardUI();
+        UpdateCardUI();
     }
 
-    private void ConfigureCardUI() {
-        if(info is null) return;
-
-        if(foreground) foreground.sprite = info.CardForeground;
-        if(illustrationIcon) illustrationIcon.sprite = info.CardIllustration;
-
-        if(leftIcon) {
-            leftIcon.sprite = info.CardLeftIcon;
-
-            switch(info.CardType) {
-                case CardType.Enemy:
-                    leftIcon.enabled = true;
-                    attackText.alpha = 1f;
-                    break;
-                case CardType.Item:
-                    leftIcon.enabled = false;
-                    attackText.alpha = 0f;
-                    break;
-                default:
-                    leftIcon.enabled = true;
-                    attackText.alpha = 1f;
-                    break;
-            }
+    /// <summary>
+    /// Matches the UI to the CardInfo stats.
+    /// </summary>
+    private void UpdateCardUI() {
+        if(Info == null) {
+#if UNITY_EDITOR
+            Debug.LogWarning($"Can't update UI, CardInfo is null on {gameObject}.");
+#endif
+            return;
         }
 
-        if(rightIcon) rightIcon.sprite = info.CardRightIcon;
+        // Update component images, state and text.
+        // Using try to throw error if it fails but continue playing still.
+        try {
+            foreground.sprite=Info.Foreground;
+            illustrationIcon.sprite=Info.Illustration;
+            leftIcon.sprite=Info.LeftIcon;
 
-        if(nameText) nameText.text = $"{info.CardName}";
-        if(attackText) attackText.text = $"{info.CardDamage}";
-        if(healthText) healthText.text = $"{info.CardHealth}";
+            switch(Info.Type) {
+                case CardType.Enemy:
+                    leftIcon.enabled=true;
+                    attackText.alpha=1f;
+                    break;
+                case CardType.Item:
+                    leftIcon.enabled=false;
+                    attackText.alpha=0f;
+                    break;
+                default:
+                    leftIcon.enabled=true;
+                    attackText.alpha=1f;
+                    break;
+            }
+
+            rightIcon.sprite=Info.RightIcon;
+
+            nameText.text=$"{Info.Title}";
+            attackText.text=$"{Info.Damage}";
+            healthText.text=$"{Info.Health}";
+        } catch(System.Exception e) {
+#if UNITY_EDITOR
+            Debug.LogError($"Missing reference or context on {gameObject}.");
+            Debug.LogException(e, this);
+#endif
+            return;
+        }        
     }
 }
