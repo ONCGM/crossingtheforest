@@ -1,6 +1,9 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 /// <summary>
 /// Spawns, destroys and controls cards placed on the game.
@@ -14,6 +17,65 @@ public class CardController : MonoBehaviour {
     [SerializeField] private List<Card> frontRowCards;
     [SerializeField] private List<Card> backRowCards;
 
+    [Header("Level Settings")]
+    [SerializeField] private LevelSettings levelSettings;
+    [SerializeField, Range(2, 4)] private int backRowCardAmount = 3;
+    
+    // Game was made to work with 2 cards, so this one is constant.
+    // Left on a variable to make life easier in the future if this needs expansion.
+    private const int frontRowCardAmount = 2;
+
+    // Events
+
+    /// <summary>
+    /// Called by any card to notify the controller that it has been clicked.
+    /// </summary>
+    public static Action<int> OnCardInteraction;
+
+    // Generate initial cards and prepare the game to start.
+    private void Start() {
+        PopulateCards();
+
+        OnCardInteraction+= CardInteraction;
+    }
+
+    #region Card Instantiation
+
+    /// <summary>
+    /// Populates cards on game start.
+    /// </summary>
+    private void PopulateCards() {
+        GenerateFrontRowCards();
+        GenerateBackRowCards();
+    }
+
+    private void GenerateFrontRowCards() {
+        ClearFrontCards();
+
+        for (int i = 0; i < frontRowCardAmount; i++) {
+            var newCard = levelSettings.EnemySpawnChance < Random.value ?
+                levelSettings.EnemyCards[Random.Range(0, levelSettings.EnemyCards.Count)] :
+                levelSettings.ItemCards[Random.Range(0, levelSettings.ItemCards.Count)];
+
+            InstantiateCard(newCard, true);
+        }
+
+        foreach(var card in frontRowCards) card.Interactable = true;
+    }
+
+    private void GenerateBackRowCards() {
+        ClearBackCards();
+
+        for(int i = 0; i < backRowCardAmount; i++) {
+            var newCard = levelSettings.EnemySpawnChance<Random.value ?
+                levelSettings.EnemyCards[Random.Range(0, levelSettings.EnemyCards.Count)] :
+                levelSettings.ItemCards[Random.Range(0, levelSettings.ItemCards.Count)];
+
+            InstantiateCard(newCard, false);
+        }
+    }
+
+
     /// <summary>
     /// Creates and spawns a card in game under one of the rows.
     /// </summary>
@@ -21,7 +83,9 @@ public class CardController : MonoBehaviour {
     /// <param name="frontRow"> Which row to spawn on. TRUE for front row (default). </param>
     public void InstantiateCard(CardInfo card, bool frontRow = true) {
         var newCard = Instantiate(card.CardPrefab, frontRow ? frontRowParent : backRowParent).GetComponent<Card>();
-        newCard.Info = card;
+        newCard.SetCardInfo(card);
+        newCard.SetCardID(frontRow ? frontRowCards.Count : backRowCards.Count);
+        Debug.Log(newCard.Id);
 
         if(frontRow) frontRowCards.Add(newCard);
         else backRowCards.Add(newCard);
@@ -44,20 +108,40 @@ public class CardController : MonoBehaviour {
         Destroy(card.gameObject);
     }
 
+    #endregion
+
+    #region Card Interaction and Control
+
+    private void CardInteraction(int index) {
+        Debug.Log(index);
+        BringBackRowToFront(Mathf.Clamp(index, 0, frontRowCards.Count));
+    }
+
     /// <summary>
     /// Brings back row cards to the front after player choice.
     /// </summary>
-    /// <param name="leftSide"> What side the player has chosen. TRUE for left side. </param>
-    public void BringBackRowToFront(bool leftSide) {
+    /// <param name="playerCardPosition"> What side the player has chosen. 0 - Left, 1 - Right. </param>
+    public void BringBackRowToFront(int playerCardPosition) {
         ClearFrontCards();
 
-        if(leftSide) {
-            for(int i = 0; i < 2; i++)
-                frontRowCards.Add(backRowCards[i]);
-        } else for(int i = 1; i < 3; i++)
-                frontRowCards.Add(backRowCards[i]);
+        switch(playerCardPosition) {
+            case 0:
+                MoveBackCards(backRowCards[0]);
+                MoveBackCards(backRowCards[1]);
+                break;
+            case 1:
+                MoveBackCards(backRowCards[1]);
+                MoveBackCards(backRowCards[2]);
+                break;
+            default:
+                MoveBackCards(backRowCards.First());
+                MoveBackCards(backRowCards.Last());
+                break;
+        }
 
         ClearBackCards();
+
+        foreach(var card in frontRowCards) card.Interactable=true;
     }
 
     /// <summary>
@@ -73,14 +157,24 @@ public class CardController : MonoBehaviour {
     }
     
     /// <summary>
-     /// Clears the back card list. TODO: Play effects and save if needed.
-     /// </summary>
+    /// Clears the back card list. TODO: Play effects and save if needed.
+    /// </summary>
     private void ClearBackCards() {
-        foreach(Card card in backRowCards) {
+        foreach(Card card in backRowCards.FindAll(x => !frontRowCards.Contains(x))) {
             Destroy(card.gameObject);
         }
 
         backRowCards.Clear();
         backRowCards.TrimExcess();
     }
+
+    /// <summary>
+    /// Moves the back card to the front card list. TODO: Play effects and save if needed.
+    /// </summary>
+    private void MoveBackCards(Card card) {
+        frontRowCards.Add(card);
+        card.transform.SetParent(frontRowParent);
+    }
+
+    #endregion
 }

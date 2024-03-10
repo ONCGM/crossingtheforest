@@ -3,11 +3,13 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using UnityEngine.EventSystems;
+using static UnityEngine.Rendering.DebugUI;
 
 /// <summary>
 /// Populates and controls any behaviour inherent to a given card.
 /// </summary>
-public class Card : MonoBehaviour {
+public class Card : MonoBehaviour, IPointerClickHandler {
     [Header("Settings")]
     [SerializeField] private CardInfo info;
 
@@ -20,11 +22,33 @@ public class Card : MonoBehaviour {
                                              attackText,
                                              healthText;
 
+    // Fields.
+
     /// <summary>
     /// The Scriptable of this Card, holding its values and stats.
-    /// Automatically triggers UI update on change.
     /// </summary>
-    public CardInfo Info { get => info; set { info = value; UpdateCardUI(); } }
+    public CardInfo Info { get => info; }
+
+    public void SetCardInfo(CardInfo value) {
+        info = value; 
+        UpdateCardUI(); 
+    }
+
+    /// <summary>
+    /// Can this card be interacted with.
+    /// </summary>
+    public bool Interactable { get; set; }
+
+    /// <summary>
+    /// The id of this card. In other words, the order it was created.
+    /// </summary>
+    public int Id { get; private set; }
+
+    /// <summary>
+    /// Updates the card ID.
+    /// </summary>
+    /// <param name="value"> New ID. </param>
+    public void SetCardID(int value) => Id = value;
 
     // Configures the card information to the card UI.
     private void Start() {
@@ -77,4 +101,15 @@ public class Card : MonoBehaviour {
             return;
         }        
     }
+
+    #region Input detection
+
+    // Notify CardController this card has been clicked.
+    public void OnPointerClick(PointerEventData eventData) {
+        if(!Interactable) return;
+
+        CardController.OnCardInteraction?.Invoke(Id);
+    }
+
+    #endregion
 }

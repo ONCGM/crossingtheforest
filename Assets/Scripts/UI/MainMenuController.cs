@@ -31,10 +31,18 @@ public class MainMenuController : MonoBehaviour {
         aSource.DOFade(musTargetVolume, musicFadeDuration);
 
 
-        // TO-DO - Add save check to only show unlocked levels.
-        for (int i = 1; i < levelsParent.childCount; i++) {
+        // Disable all levels on the selection (to be sure).
+        for(int i = 1; i < levelsParent.childCount; i++) {
             levelsParent.GetChild(i).gameObject.SetActive(false);
         }
+
+        // Enable unlocked levels.
+        // Clamping to avoid out of bounds error.
+        // (In case someone edits the save outside of the game).
+        var levels = Mathf.Clamp(SaveSystem.LoadedData.levelsCompleted, 0, levelsParent.childCount);
+        for(int i = 0; i < levels; i++) {
+            levelsParent.GetChild(i).gameObject.SetActive(true);
+        } 
     }
 
     #region Menu Navigation
@@ -42,10 +50,12 @@ public class MainMenuController : MonoBehaviour {
     /// Transitions and opens the level select panel.
     /// </summary>
     public void OpenLevels() {
+        // Fade out menu.
         menuCanvas.DOFade(0f, fadeDuration);
         menuCanvas.blocksRaycasts = false;
         menuCanvas.interactable = false;
 
+        // Fade in levels.
         levelsCanvas.DOFade(1f, fadeDuration).onComplete += () => {
             levelsCanvas.blocksRaycasts = true;
             levelsCanvas.interactable = true;
@@ -56,10 +66,12 @@ public class MainMenuController : MonoBehaviour {
     /// Transitions and opens the instructions panel.
     /// </summary>
     public void OpenInstructions() {
+        // Fade out menu.
         menuCanvas.DOFade(0f, fadeDuration);
         menuCanvas.blocksRaycasts = false;
         menuCanvas.interactable = false;
 
+        // Fade in instructions.
         instructionCanvas.DOFade(1f, fadeDuration).onComplete += () => {
             instructionCanvas.blocksRaycasts = true;
             instructionCanvas.interactable = true;            
@@ -70,10 +82,11 @@ public class MainMenuController : MonoBehaviour {
     /// Closes the instructions and levels and goes back to main menu.
     /// </summary>
     public void ReturnToMain() {
+        // Fade out everyting but the start menu.
         instructionCanvas.DOFade(0f, fadeDuration);
-
         levelsCanvas.DOFade(0f, fadeDuration);
 
+        // Fade in start menu and disable interaction on all others.
         menuCanvas.DOFade(1f, fadeDuration).onComplete += () => {
             levelsCanvas.blocksRaycasts = false;
             levelsCanvas.interactable = false;
