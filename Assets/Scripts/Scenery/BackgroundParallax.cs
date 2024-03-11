@@ -17,6 +17,7 @@ public class BackgroundParallax : MonoBehaviour {
 
     // Sets up the amount of layers needed.
     private void Start() {
+        // Find all children and save them and their initial position to a list.
         for (int i = 0; i < this.transform.childCount; i++) {
             children.Add(this.transform.GetChild(i));
             childrenStartPosition.Add(children[i].transform.position);
@@ -32,6 +33,7 @@ public class BackgroundParallax : MonoBehaviour {
     /// Applies parallax to all layers / children of this object on the X axis.
     /// </summary>
     private void ApplyParallax() {
+        // Loops throught child objects and calculates their respective positions.
         for (int i = 0; i < children.Count; i++) {
             children[i].position =
                 GetNewPosition(CalculateParallaxAmount(i), childrenStartPosition[i]);

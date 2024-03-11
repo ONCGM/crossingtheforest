@@ -20,9 +20,5 @@ MonoBehaviour:
   itemSpawnChance: 0.35
   enemyCards:
   - {fileID: 11400000, guid: 6a6d1459b800a744793aaab7c0ff77b3, type: 2}
-  - {fileID: 11400000, guid: 4535734a50e5cc8419a5697782a75202, type: 2}
-  - {fileID: 11400000, guid: 45201d050fdf5ee40a7cd6c5de3f130e, type: 2}
   itemCards:
   - {fileID: 11400000, guid: 6a6d1459b800a744793aaab7c0ff77b3, type: 2}
-  - {fileID: 11400000, guid: 4535734a50e5cc8419a5697782a75202, type: 2}
-  - {fileID: 11400000, guid: 45201d050fdf5ee40a7cd6c5de3f130e, type: 2}

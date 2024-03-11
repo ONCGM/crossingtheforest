@@ -12,5 +12,5 @@ public class SaveData {
     /// How many levels the player has completed in the game.
     /// Used to unlock the levels in the selection screen.
     /// </summary>
-    public int levelsCompleted = 1;
+    public int levelsUnlocked = 1;
 }

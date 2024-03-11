@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae891c1d3af4bd44e8129b190ddac71b, type: 3}
+  m_Name: LevelSettings_1
+  m_EditorClassIdentifier: 
+  title: Adentrando a Floresta
+  description: "Ao entrar na floresta, voc\xEA n\xE3o sabe o que vai encontrar...\n\n\"Ser\xE1
+    que essa aranha \xE9 venenosa? Melhor matar...\""
+  totalLevelBattles: 5
+  nextLevelToUnlock: 2
+  playerHealth: 12
+  playerDamage: 3
+  enemySpawnChance: 0.6
+  itemSpawnChance: 0.4
+  enemyCards:
+  - {fileID: 11400000, guid: 4535734a50e5cc8419a5697782a75202, type: 2}
+  - {fileID: 11400000, guid: 45201d050fdf5ee40a7cd6c5de3f130e, type: 2}
+  itemCards:
+  - {fileID: 11400000, guid: d017ad1e3028b6b4288a9b0c4299d99a, type: 2}
+  - {fileID: 11400000, guid: 69a5d626ce307014195b81f3ca54226e, type: 2}

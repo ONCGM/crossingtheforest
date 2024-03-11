@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9c93e293f97d1948a2cce3ef1a6e1dc, type: 3}
+  m_Name: card_2_spider
+  m_EditorClassIdentifier: 
+  title: Aranha
+  description: "N\xE3o recomendado para quem tem aracnofobia..."
+  type: 0
+  health: 4
+  damage: 2
+  foreground: {fileID: 1890810731, guid: b4088cfb44264734981d06180013d8f0, type: 3}
+  illustration: {fileID: 21300000, guid: 90091714e5c4fbe4f8cec8aa7da7869b, type: 3}
+  leftIcon: {fileID: 89700708, guid: b4088cfb44264734981d06180013d8f0, type: 3}
+  rightIcon: {fileID: -1794539573, guid: b4088cfb44264734981d06180013d8f0, type: 3}
+  cardPrefab: {fileID: 2378121150311022727, guid: 8a966be2fbdef414dbc4147a72467d2c, type: 3}

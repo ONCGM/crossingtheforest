@@ -39,8 +39,8 @@ public class MainMenuController : MonoBehaviour {
         // Enable unlocked levels.
         // Clamping to avoid out of bounds error.
         // (In case someone edits the save outside of the game).
-        var levels = Mathf.Clamp(SaveSystem.LoadedData.levelsCompleted, 0, levelsParent.childCount);
-        for(int i = 0; i < levels; i++) {
+        var unlockedLevels = Mathf.Clamp(GameManager.instance.GameSave.levelsUnlocked, 0, levelsParent.childCount);
+        for(int i = 0; i < unlockedLevels; i++) {
             levelsParent.GetChild(i).gameObject.SetActive(true);
         } 
     }

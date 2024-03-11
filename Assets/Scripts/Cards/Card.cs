@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using UnityEngine.EventSystems;
-using static UnityEngine.Rendering.DebugUI;
+using DG.Tweening;
 
 /// <summary>
 /// Populates and controls any behaviour inherent to a given card.
@@ -12,6 +12,12 @@ using static UnityEngine.Rendering.DebugUI;
 public class Card : MonoBehaviour, IPointerClickHandler {
     [Header("Settings")]
     [SerializeField] private CardInfo info;
+
+    [Header("Animation Settings")]
+    [SerializeField, Range(0.1f, 1.2f)] private float animDuration = 0.42f;
+    [SerializeField, Range(0.4f, 1f)] private float animBackRowAlphaAmount = 0.6f;
+    [SerializeField] private Vector3 animScaleAmount = new Vector3(0.4f, 0.4f, 0.4f);
+    [SerializeField] private Vector3 animScaleBackRowAmount = new Vector3(0.4f, 0.4f, 0.4f);
 
     [Header("Components")]
     [SerializeField] private Image foreground;
@@ -22,13 +28,19 @@ public class Card : MonoBehaviour, IPointerClickHandler {
                                              attackText,
                                              healthText;
 
-    // Fields.
+    private CanvasGroup canvasGroup;
 
+    // Fields.
     /// <summary>
     /// The Scriptable of this Card, holding its values and stats.
     /// </summary>
     public CardInfo Info { get => info; }
 
+    /// <summary>
+    /// Updates the card ScriptableObject with its stats.
+    /// Also trigger an UI update after the change.
+    /// </summary>
+    /// <param name="value"> CardInfo to update to. </param>
     public void SetCardInfo(CardInfo value) {
         info = value; 
         UpdateCardUI(); 
@@ -45,14 +57,59 @@ public class Card : MonoBehaviour, IPointerClickHandler {
     public int Id { get; private set; }
 
     /// <summary>
+    /// The card health.
+    /// </summary>
+    public int Health { get; set; }
+
+    /// <summary>
     /// Updates the card ID.
     /// </summary>
     /// <param name="value"> New ID. </param>
     public void SetCardID(int value) => Id = value;
 
     // Configures the card information to the card UI.
+    // Also trigger animation.
     private void Start() {
+        // Get reference.
+        canvasGroup = GetComponent<CanvasGroup>();
+
+        // Update UI.
         UpdateCardUI();
+
+        // Animate fade.
+        canvasGroup.alpha = 0f;
+        canvasGroup.DOFade(Interactable ? 1f : animBackRowAlphaAmount, animDuration);
+
+        // Animate scaling.
+        transform.localScale = animScaleAmount;
+        transform.DOScale(Interactable ? Vector3.one : animScaleBackRowAmount, animDuration);
+    }
+
+    /// <summary>
+    /// Animates the card for some feedback it moved to the front playing field.
+    /// </summary>
+    public void PlayCardFrontTransition() {
+        transform.DOScale(Vector3.one, animDuration);
+        canvasGroup.DOFade(1f, animDuration);
+    }
+
+    // Clear tweens.
+    private void OnDestroy() {
+        DOTween.Kill(transform);
+        DOTween.Kill(canvasGroup);
+    }
+
+    /// <summary>
+    /// Damages the card. Returns TRUE if card is killed.
+    /// Updates card UI as well.
+    /// </summary>
+    /// <param name="damage"> Amount of damage. </param>
+    public bool ApplyDamage(int damage) {
+        Health -= damage;
+        healthText.text = Health.ToString();
+
+        if(Health > 0) return false;
+        else return true;
     }
 
     /// <summary>
@@ -108,6 +165,9 @@ public class Card : MonoBehaviour, IPointerClickHandler {
     public void OnPointerClick(PointerEventData eventData) {
         if(!Interactable) return;
 
+        // Passes an number id that correspond to this card
+        // order on screen so we can know if the player clicked
+        // on the left or right card.
         CardController.OnCardInteraction?.Invoke(Id);
     }
 

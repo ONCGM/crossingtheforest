@@ -11,6 +11,12 @@ using UnityEngine;
 /// </summary>
 public class GameManager : MonoBehaviour { 
     /// <summary>
+    /// The loaded game save data. 
+    /// Reference to the SaveSystem loaded data.
+    /// </summary>
+    public SaveData GameSave {  get; private set; }
+
+    /// <summary>
     /// The instance of the GameManager singleton.
     /// </summary>
     public static GameManager instance;
@@ -26,8 +32,31 @@ public class GameManager : MonoBehaviour {
             Destroy(gameObject);
         } else instance = this;
 
-        DontDestroyOnLoad(gameObject);
-
+        // Make permanent on all scenes and trigger save loading.
+        DontDestroyOnLoad(gameObject);        
         SaveSystem.LoadGameFile();
+
+        // Store loaded save on the manager singleton.
+        GameSave = SaveSystem.LoadedData;
+    }
+
+    /// <summary>
+    /// Unlocks a player level and saves it to the local machine.
+    /// </summary>
+    /// <param name="levelToUnlock"> What level was unlocked. </param>
+    public void UnlockLevelAndSave(int levelToUnlock) {
+        GameSave.levelsUnlocked = levelToUnlock;
+        SaveSystem.LoadedData = GameSave;
+        SaveGameFile();
+    }
+
+    /// <summary>
+    /// Triggers the SaveSystem to save the game progress.
+    /// </summary>
+    public void SaveGameFile() {
+        // Sync game save from manager to save system.
+        SaveSystem.LoadedData = GameSave;
+        // Save using settings on SaveSystem ScriptableObject.
+        SaveSystem.SerializeToFile();
     }
 }

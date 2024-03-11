@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae891c1d3af4bd44e8129b190ddac71b, type: 3}
+  m_Name: LevelSettings_3
+  m_EditorClassIdentifier: 
+  title: Luz no Fim da Floresta
+  description: "Sim, isso \xE9 um trocadilho, mas de fato essa \xE9 a \xFAltima fase.\n\n\"Aquilo
+    me parece ser a sa\xEDda... ou mais um inimigo talvez\""
+  totalLevelBattles: 12
+  nextLevelToUnlock: 3
+  playerHealth: 34
+  playerDamage: 7
+  enemySpawnChance: 0.8
+  itemSpawnChance: 0.2
+  enemyCards:
+  - {fileID: 11400000, guid: 4535734a50e5cc8419a5697782a75202, type: 2}
+  - {fileID: 11400000, guid: 45201d050fdf5ee40a7cd6c5de3f130e, type: 2}
+  - {fileID: 11400000, guid: 87520fc46397b0948bcd4307d3f19b54, type: 2}
+  - {fileID: 11400000, guid: 2fc95084632e7a44eb653f3bc3b98e2e, type: 2}
+  - {fileID: 11400000, guid: b8a93cf143ebda044bd3bf166b7f3aee, type: 2}
+  - {fileID: 11400000, guid: 940dd16517b31994f9eeb90ca89e5e2c, type: 2}
+  - {fileID: 11400000, guid: aa56027093388654e9dcb98b711a12e7, type: 2}
+  itemCards:
+  - {fileID: 11400000, guid: d017ad1e3028b6b4288a9b0c4299d99a, type: 2}
+  - {fileID: 11400000, guid: 69a5d626ce307014195b81f3ca54226e, type: 2}
+  - {fileID: 11400000, guid: 61747882a5ad3b24995623dcdaa97cf5, type: 2}
+  - {fileID: 11400000, guid: 52a80c97f1c6f1e44ac89956f6c4a363, type: 2}
+  - {fileID: 11400000, guid: 2f2b64005ca03ac40affddbe46aa3634, type: 2}

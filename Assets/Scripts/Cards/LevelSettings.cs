@@ -12,7 +12,12 @@ public class LevelSettings : ScriptableObject {
     [SerializeField, TextArea(2, 6)] private string description;
 
     [Header("Objective Settings")]
-    [SerializeField, Range(1, 30)] private int totalLevelSteps = 5;
+    [SerializeField, Range(1, 30)] private int totalLevelBattles = 5;
+    [SerializeField, Range(1, 5)] private int nextLevelToUnlock = 2;
+
+    [Header("Player Settings")]
+    [SerializeField, Range(1, 50)] private int playerHealth = 25;
+    [SerializeField, Range(1, 50)] private int playerDamage = 5;
 
     [Header("Spawn Settings")]
     [SerializeField, Range(0.0f, 1f)] private float enemySpawnChance = 0.65f;
@@ -37,7 +42,22 @@ public class LevelSettings : ScriptableObject {
     /// Think of each number as a row of 3 cards, in which the player 
     /// will choose to interact with 2 at a time per step.
     /// </summary>
-    public int TotalLevelSteps { get => totalLevelSteps; set => totalLevelSteps = Mathf.Clamp(value, 0, 49); }
+    public int TotalLevelBattles { get => totalLevelBattles; set => totalLevelBattles = Mathf.Clamp(value, 0, 49); }
+
+    /// <summary>
+    /// What level to unlock next for the player.
+    /// </summary>
+    public int NextLevelToUnlock { get => nextLevelToUnlock; set => nextLevelToUnlock = value; }
+
+    /// <summary>
+    /// The starting player health.
+    /// </summary>
+    public int PlayerHealth { get => playerHealth; set => playerHealth = value; }
+
+    /// <summary>
+    /// Amount of damage the player does this level.
+    /// </summary>
+    public int PlayerDamage { get => playerDamage; set => playerDamage = value; }
 
     /// <summary>
     /// Chance to spawn an enemy card. From 0 - 1, 1 being 100%.
