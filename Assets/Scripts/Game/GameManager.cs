@@ -14,15 +14,16 @@ public class GameManager : MonoBehaviour {
     /// The loaded game save data. 
     /// Reference to the SaveSystem loaded data.
     /// </summary>
-    public SaveData GameSave {  get; private set; }
+    public static SaveData GameSave {  get; private set; }
 
     /// <summary>
     /// The instance of the GameManager singleton.
     /// </summary>
-    public static GameManager instance;
+    // public static GameManager instance;
 
     // Setup singleton and delete if its already in scene.
-    private void Awake() {
+    private void Start() {
+        /*
         if (instance != null && instance != this) {
 #if UNITY_EDITOR
             // Debug if on Editor
@@ -33,7 +34,7 @@ public class GameManager : MonoBehaviour {
         } else instance = this;
 
         // Make permanent on all scenes and trigger save loading.
-        DontDestroyOnLoad(gameObject);        
+        DontDestroyOnLoad(gameObject);       */ 
         SaveSystem.LoadGameFile();
 
         // Store loaded save on the manager singleton.
@@ -44,7 +45,7 @@ public class GameManager : MonoBehaviour {
     /// Unlocks a player level and saves it to the local machine.
     /// </summary>
     /// <param name="levelToUnlock"> What level was unlocked. </param>
-    public void UnlockLevelAndSave(int levelToUnlock) {
+    public static void UnlockLevelAndSave(int levelToUnlock) {
         GameSave.levelsUnlocked = levelToUnlock;
         SaveSystem.LoadedData = GameSave;
         SaveGameFile();
@@ -53,7 +54,7 @@ public class GameManager : MonoBehaviour {
     /// <summary>
     /// Triggers the SaveSystem to save the game progress.
     /// </summary>
-    public void SaveGameFile() {
+    public static void SaveGameFile() {
         // Sync game save from manager to save system.
         SaveSystem.LoadedData = GameSave;
         // Save using settings on SaveSystem ScriptableObject.

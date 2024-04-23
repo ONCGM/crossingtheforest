@@ -88,7 +88,7 @@ public class GameMenuController : MonoBehaviour {
         endGameCanvasGroup.blocksRaycasts = true;
         battleCanvasGroup.DOFade(0f, fadeDuration);
 
-        if(continueButton) continueButton.SetActive(victory);
+        // if(continueButton) continueButton.SetActive(victory);
         if(endTextUI) endTextUI.text = $"{endResultText} {(victory ? winText : loseText)}";
     }
 
@@ -103,9 +103,20 @@ public class GameMenuController : MonoBehaviour {
         fadeController.FadeCanvas(false, () => {
             // Transition after fade is completed and load game scene.
             DOTween.KillAll(complete: false);
+            // SceneManager.LoadSceneAsync(level, LoadSceneMode.Single);
+            SceneManager.UnloadSceneAsync(SceneManager.GetActiveScene().buildIndex);
+            Resources.UnloadUnusedAssets();
             SceneManager.LoadSceneAsync(level, LoadSceneMode.Single);
         }
         );
+    }
+
+    // Unsubs from events.
+    private void OnDestroy() {
+        UpdateBattleUI -= UpdateBattlesText;
+        UpdateHealthUI -= UpdateHealthText;
+        UpdateDamageUI -= UpdateAttackText;
+        OpenEndGame -= OpenEndMenu;
     }
 
     /// <summary>

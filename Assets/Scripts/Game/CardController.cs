@@ -44,7 +44,9 @@ public class CardController : MonoBehaviour {
 
     // Generate initial cards and prepare the game to start.
     private void Start() {
+        ClearAllCards();
         PopulateCards();
+        LoadLevelSettings();
 
         // Events.
         OnCardInteraction += CardInteraction;
@@ -53,9 +55,29 @@ public class CardController : MonoBehaviour {
         GameMenuController.UpdateBattleUI?.Invoke(currentBattle, levelSettings.TotalLevelBattles);
         GameMenuController.UpdateHealthUI?.Invoke(playerHealth);
         GameMenuController.UpdateDamageUI?.Invoke(levelSettings.PlayerDamage);
+
+        Invoke(nameof(DoubleCheckUiUpdate), 0.25f);
+    }
+
+    /// <summary>
+    /// Triggered with a delay to be sure the UI is updated.
+    /// </summary>
+    private void DoubleCheckUiUpdate() {
+        // UI Updates.
+        GameMenuController.UpdateBattleUI?.Invoke(currentBattle, levelSettings.TotalLevelBattles);
+        GameMenuController.UpdateHealthUI?.Invoke(playerHealth);
+        GameMenuController.UpdateDamageUI?.Invoke(levelSettings.PlayerDamage);
     }
 
     #region Card Instantiation
+
+    /// <summary>
+    /// Loads the player health and other level settings.
+    /// </summary>
+    private void LoadLevelSettings() {
+        currentBattle = 0;
+        playerHealth = levelSettings.PlayerHealth;
+    }
 
     /// <summary>
     /// Populates cards on game start.
@@ -208,22 +230,31 @@ public class CardController : MonoBehaviour {
     private bool ApplyCardEffects(int index) {
         var canMoveToNextBattle = false;
 
-        switch(frontRowCards[index].Info.Type) {
-            case CardType.Enemy:
-                playerHealth -= frontRowCards[index].Info.Damage;
-                if(playerHealth <= 0) {
-                    EndGame(false); 
-                    return false; 
-                }
+        try {
+            switch(frontRowCards[index].Info.Type) {
+                case CardType.Enemy:
+                    playerHealth -= frontRowCards[index].Info.Damage;
+                    if(playerHealth <= 0) {
+                        EndGame(false);
+                        return false;
+                    }
 
-                if(frontRowCards[index].ApplyDamage(levelSettings.PlayerDamage))
+                    if(frontRowCards[index].ApplyDamage(levelSettings.PlayerDamage))
+                        canMoveToNextBattle = true;
+                    break;
+                case CardType.Item:
+                    playerHealth = Mathf.Clamp(playerHealth + frontRowCards[index].Info.Health, 0, levelSettings.PlayerHealth);
                     canMoveToNextBattle = true;
-                break;
-            case CardType.Item:
-                playerHealth = Mathf.Clamp(playerHealth + frontRowCards[index].Info.Health, 0, levelSettings.PlayerHealth);
-                canMoveToNextBattle = true;
-                break;
+                    break;
+            }
+        } catch(Exception e) {
+            Debug.LogError("An error occurred in ApplyCardEffects: " + e.Message);
+
+            currentBattle--;
+            ClearAllCards();
+            PopulateCards();
         }
+        
 
         GameMenuController.UpdateHealthUI?.Invoke(playerHealth);
 
@@ -236,7 +267,7 @@ public class CardController : MonoBehaviour {
     /// <param name="victory"> True for glory. </param>
     private void EndGame(bool victory) {
         GameMenuController.OpenEndGame?.Invoke(victory);
-        GameManager.instance.SaveGameFile();
+        GameManager.SaveGameFile();
     }
 
     /// <summary>
@@ -250,7 +281,7 @@ public class CardController : MonoBehaviour {
         } else {
             LockAllCards();
             GameMenuController.OpenEndGame?.Invoke(true);
-            GameManager.instance.UnlockLevelAndSave(levelSettings.NextLevelToUnlock);
+            GameManager.UnlockLevelAndSave(levelSettings.NextLevelToUnlock);
         }
     }
 
@@ -308,14 +339,29 @@ public class CardController : MonoBehaviour {
     private void ClearFrontCards() {
         // Destroy all cards.
         for(int i = 0; i < frontRowCards.Count; i++) {
-            Destroy(frontRowCards[i].gameObject);
+            if(frontRowCards[i] != null && frontRowCards[i].gameObject != null)
+                Destroy(frontRowCards[i].gameObject);
         }
 
         // Clear list from any remainder reference.
         frontRowCards.Clear();
         frontRowCards.TrimExcess();
     }
-    
+
+    /// <summary>
+    /// Clears all the back card list and destroys them.
+    /// </summary>
+    private void ClearAllFrontCards() {
+        // Destroy all cards in the list.
+        foreach(Card card in frontRowCards) {
+            Destroy(card.gameObject);
+        }
+
+        // Clear any remainders and trim. 
+        frontRowCards.Clear();
+        frontRowCards.TrimExcess();
+    }
+
     /// <summary>
     /// Clears the back cards the player didn't choose from the list.
     /// </summary>
@@ -344,6 +390,14 @@ public class CardController : MonoBehaviour {
         // Clear any remainders and trim. 
         backRowCards.Clear();
         backRowCards.TrimExcess();
+    }
+
+    /// <summary>
+    /// Clears all cards and deletes the objects if there are any.
+    /// </summary>
+    private void ClearAllCards() {
+        ClearAllFrontCards();
+        ClearAllBackCards();
     }
 
     /// <summary>

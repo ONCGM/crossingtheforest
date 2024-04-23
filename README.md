@@ -25,3 +25,12 @@ Som
 https://ellr.itch.io/universal-ui-soundpack
 
 Music provided by https://musmus.main.jp
+
+
+Talvez use:
+https://free-game-assets.itch.io/nature-landscapes-free-pixel-art
+https://macrune12.itch.io/parallax-foresthttps://misoshiru-studio.itch.io/forever-morning-parallax-background-free
+https://misoshiru-studio.itch.io/forever-morning-parallax-background-free
+https://ansimuz.itch.io/mountain-dusk-parallax-background
+https://kayillustrations.itch.io/parallax-sunset-mountains
+https://greenpixels.itch.io/pixel-art-asset-3
