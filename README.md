@@ -1,5 +1,5 @@
 # Crossing the Forest
- Atravessando a Floresta
+ 
  [Itch.io](https://oncgm.itch.io/crossing-the-forest)
 
 # Sobre
